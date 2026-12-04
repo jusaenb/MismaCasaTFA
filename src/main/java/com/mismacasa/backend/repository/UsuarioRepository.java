@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.Map;
 
 @Repository
 public class UsuarioRepository {
@@ -42,5 +43,12 @@ public class UsuarioRepository {
         String tabla = rol.equals("CASERO") ? "casero" : "estudiante";
         jdbc.update("INSERT INTO " + tabla + " (id) VALUES (?)", id);
         return id;
+    }
+    public Map<String, Object> buscarPorEmail(String email) {
+        var lista = jdbc.queryForList(
+                "SELECT id, nombre, email, contrasena_hash, rol FROM usuario WHERE email = ?",
+                email
+        );
+        return lista.isEmpty() ? null : lista.get(0);
     }
 }

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.Map;
 
 @Service
 public class AuthService {
@@ -33,5 +34,29 @@ public class AuthService {
             throw new IllegalStateException("Ya existe un usuario con ese email");
         }
         return repo.crear(nombre, email, encoder.encode(contrasena), fechaNac, rol);
+    }
+    public Map<String, Object> login(String email, String contrasena) {
+        if (email == null || contrasena == null) {
+            throw new IllegalArgumentException("Email y contraseña obligatorios");
+        }
+
+        Map<String, Object> usuario = repo.buscarPorEmail(email);
+        if (usuario == null) {
+            throw new IllegalArgumentException("Credenciales incorrectas");
+        }
+
+        // Cambia "contrasena_hash" por el nombre exacto de tu columna en schema.sql
+        String hashGuardado = (String) usuario.get("contrasena_hash");
+        if (!encoder.matches(contrasena, hashGuardado)) {
+            throw new IllegalArgumentException("Credenciales incorrectas");
+        }
+
+        // Devolvemos los datos limpios sin la contraseña
+        return Map.of(
+                "id", usuario.get("id"),
+                "nombre", usuario.get("nombre"),
+                "email", usuario.get("email"),
+                "rol", usuario.get("rol")
+        );
     }
 }
